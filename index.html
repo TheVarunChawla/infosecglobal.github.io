@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>â Cyber Coffee Studio</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gif.js/0.2.0/gif.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --dark:#080c14;--dark2:#0d1220;--surface:#111827;--surface2:#1e2a3d;
+  --border:#1e2d45;--accent:#f59e0b;--blue:#38bdf8;--green:#10b981;
+  --text:#f1f5f9;--muted:#64748b;--soft:#94a3b8;
+}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--dark);color:var(--text);min-height:100vh;padding:20px}
+h1{font-size:20px;font-weight:800;letter-spacing:-.5px;margin-bottom:4px}
+h1 span{color:var(--accent)}
+.sub{font-size:12px;color:var(--muted);margin-bottom:22px}
+.layout{display:grid;grid-template-columns:400px 1fr;gap:20px;align-items:start}
+.panel{background:var(--dark2);border:1px solid var(--border);border-radius:14px;padding:20px}
+.panel-title{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1px;margin-bottom:14px}
+.pt-orange{color:var(--accent)}.pt-blue{color:var(--blue)}.pt-green{color:var(--green)}
+.field{margin-bottom:12px}
+.field label{display:block;font-size:11px;font-weight:600;color:var(--soft);margin-bottom:5px}
+.field input,.field textarea{width:100%;background:var(--surface);border:1px solid var(--border);border-radius:7px;padding:9px 11px;color:var(--text);font-size:12px;font-family:inherit;resize:vertical;transition:border-color .2s}
+.field input:focus,.field textarea:focus{outline:none;border-color:var(--accent)}
+.field textarea{min-height:52px}
+.hint{font-size:10px;color:var(--muted);margin-top:3px}
+.btn-row{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}
+.btn{flex:1;padding:10px 14px;border:none;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;transition:opacity .2s,transform .15s;display:flex;align-items:center;justify-content:center;gap:6px}
+.btn:hover{opacity:.88;transform:translateY(-1px)}
+.btn:disabled{opacity:.4;cursor:not-allowed;transform:none}
+.btn-primary{background:linear-gradient(135deg,var(--accent),#d97706);color:#000}
+.btn-ex{background:var(--surface2);color:var(--text);border:1px solid var(--border);flex:0;padding:10px 14px}
+.right{display:flex;flex-direction:column;gap:16px}
+.canvas-wrap{display:flex;justify-content:center;margin-bottom:12px}
+canvas{border-radius:10px;max-width:100%}
+.progress-bar{height:4px;background:var(--surface2);border-radius:2px;margin-top:8px;overflow:hidden;display:none}
+.progress-fill{height:100%;background:linear-gradient(90deg,var(--accent),var(--blue));border-radius:2px;width:0%;transition:width .2s}
+.action-row{display:flex;gap:8px;margin-top:10px}
+.act-btn{flex:1;padding:9px;border-radius:7px;border:none;font-size:12px;font-weight:700;cursor:pointer;transition:opacity .2s}
+.act-btn:hover{opacity:.85}
+.act-btn:disabled{opacity:.4;cursor:not-allowed}
+.dl-btn{background:var(--accent);color:#000}
+.dl-png{background:var(--surface2);color:var(--text);border:1px solid var(--border)}
+.post-text{background:var(--surface);border:1px solid var(--border);border-radius:9px;padding:14px;font-size:12px;line-height:1.75;color:var(--text);white-space:pre-wrap;min-height:100px;max-height:360px;overflow-y:auto}
+.char{font-size:10px;color:var(--muted);margin-top:6px;text-align:right}
+.copy-btn{margin-top:10px;width:100%;padding:10px;background:var(--green);color:#000;border:none;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;transition:opacity .2s}
+.copy-btn:hover{opacity:.85}
+.li-btn{margin-top:6px;width:100%;padding:9px;background:var(--surface2);color:var(--text);border:1px solid var(--border);border-radius:8px;font-size:11px;font-weight:600;cursor:pointer;text-decoration:none;display:block;text-align:center;transition:opacity .2s}
+.li-btn:hover{opacity:.85;border-color:var(--blue)}
+.status{font-size:11px;color:var(--muted);text-align:center;margin-top:6px;min-height:16px}
+.tab-row{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap}
+.tab{padding:5px 12px;border-radius:20px;border:1px solid var(--border);font-size:11px;font-weight:600;cursor:pointer;background:var(--surface);color:var(--soft);transition:all .15s}
+.tab.on{background:var(--accent);color:#000;border-color:var(--accent)}
+@media(max-width:860px){.layout{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<h1>â Cyber <span>Coffee</span> Studio</h1>
+<p class="sub">Animated GIF card + LinkedIn post â open daily, fill in today's story, post.</p>
+
+<div class="layout">
+
+<!-- FORM -->
+<div class="panel">
+  <div class="panel-title pt-orange">ð Today's Story</div>
+
+  <div class="field">
+    <label>Card Style</label>
+    <div class="tab-row">
+      <div class="tab on" onclick="setStyle('dark')" id="t-dark">ð Dark</div>
+      <div class="tab" onclick="setStyle('coffee')" id="t-coffee">â Coffee</div>
+      <div class="tab" onclick="setStyle('blue')" id="t-blue">ðµ Blue</div>
+      <div class="tab" onclick="setStyle('red')" id="t-red">ð´ Alert</div>
+    </div>
+  </div>
+
+  <div class="field">
+    <label>ð¯ Hook Line <span style="color:var(--accent)">(2 lines, before "see more")</span></label>
+    <textarea id="hook" rows="2" placeholder="e.g. North Korea just got SYSTEM access on Windows. No patch. No warning."></textarea>
+    <div class="hint">Most important line â this is all most people see in the feed</div>
+  </div>
+
+  <div class="field">
+    <label>ð·ï¸ Threat / Concept Title</label>
+    <input id="title" type="text" placeholder="e.g. Lazarus Zero-Day | DMZ Explained"/>
+  </div>
+
+  <div class="field">
+    <label>ð What Happened (1 sentence)</label>
+    <textarea id="what" rows="2" placeholder="e.g. Lazarus Group exploited an unpatched Windows kernel flaw to gain SYSTEM access, targeting defence firms in India, France & Germany."></textarea>
+  </div>
+
+  <div class="field">
+    <label>â ï¸ Why It Matters â Point 1</label>
+    <input id="w1" type="text" placeholder="e.g. SYSTEM access = full machine control, bypasses EDR"/>
+  </div>
+  <div class="field">
+    <label>â ï¸ Why It Matters â Point 2</label>
+    <input id="w2" type="text" placeholder="e.g. Nation-state TTPs now in enterprise environments"/>
+  </div>
+  <div class="field">
+    <label>â ï¸ Why It Matters â Point 3</label>
+    <input id="w3" type="text" placeholder="e.g. Defence & govt sectors = high alert needed now"/>
+  </div>
+
+  <div class="field">
+    <label>ð¡ï¸ What To Do</label>
+    <textarea id="todo" rows="2" placeholder="e.g. Patch KB5040434 immediately. Review kernel exploit mitigations in your EDR."></textarea>
+  </div>
+
+  <div class="field">
+    <label>ð§âð« Your Trainer's Take</label>
+    <textarea id="take" rows="2" placeholder="e.g. I've trained 3 SOC teams this month who had zero detection rules for kernel-level exploits. This is exactly why."></textarea>
+  </div>
+
+  <div class="field">
+    <label>ð¬ Discussion Question</label>
+    <input id="q" type="text" placeholder="e.g. Does your SOC have a playbook for zero-day kernel exploits?"/>
+  </div>
+
+  <div class="field">
+    <label>ð·ï¸ Hashtags (comma separated)</label>
+    <input id="tags" type="text" value="CyberCoffee,Cybersecurity,ThreatIntelligence,SOC,InfoSec"/>
+  </div>
+
+  <div class="btn-row">
+    <button class="btn btn-primary" id="genBtn" onclick="generate()">â Generate GIF + Post</button>
+    <button class="btn btn-ex" onclick="loadEx()">ð Example</button>
+  </div>
+  <div class="progress-bar" id="pbar"><div class="progress-fill" id="pfill"></div></div>
+  <div class="status" id="status"></div>
+</div>
+
+<!-- RIGHT -->
+<div class="right">
+
+  <!-- CARD -->
+  <div class="panel">
+    <div class="panel-title pt-blue">ð¬ Animated GIF Card</div>
+    <div class="canvas-wrap">
+      <canvas id="preview" width="600" height="600" style="width:380px;height:380px"></canvas>
+    </div>
+    <div class="action-row">
+      <button class="act-btn dl-btn" id="dlGif" onclick="downloadGIF()" disabled>â¬ï¸ Download GIF</button>
+      <button class="act-btn dl-png" id="dlPng" onclick="downloadPNG()">ð¼ï¸ Download PNG</button>
+    </div>
+  </div>
+
+  <!-- POST -->
+  <div class="panel">
+    <div class="panel-title pt-green">ð£ LinkedIn Post (new format)</div>
+    <div class="post-text" id="postOut">Click Generate to create today's post.</div>
+    <div class="char" id="charCount">0 characters</div>
+    <button class="copy-btn" onclick="copyPost()">ð Copy Post Text</button>
+    <a class="li-btn" href="https://www.linkedin.com/feed/" target="_blank">ð Open LinkedIn to Post</a>
+  </div>
+
+</div>
+</div>
+
+<script>
+// âââ STYLES ââââââââââââââââââââââââââââââââââââââââââââââ
+const STYLES = {
+  dark:   { bg:'#080c14', bg2:'#0d1220', card:'#111827', border:'#1e2d45', accent:'#f59e0b', blue:'#38bdf8', green:'#10b981', text:'#f1f5f9', soft:'#94a3b8', muted:'#475569' },
+  coffee: { bg:'#1a0800', bg2:'#2d1400', card:'#3d1f00', border:'#7c3800', accent:'#f59e0b', blue:'#fb923c', green:'#fbbf24', text:'#fff7ed', soft:'#fed7aa', muted:'#92400e' },
+  blue:   { bg:'#020617', bg2:'#0a1628', card:'#0f2040', border:'#1e3a5f', accent:'#38bdf8', blue:'#818cf8', green:'#10b981', text:'#f0f9ff', soft:'#bae6fd', muted:'#0369a1' },
+  red:    { bg:'#0f0000', bg2:'#1a0000', card:'#2d0000', border:'#7f1d1d', accent:'#ef4444', blue:'#f97316', green:'#10b981', text:'#fff1f2', soft:'#fca5a5', muted:'#991b1b' }
+};
+
+let style = 'dark';
+let gifBlob = null;
+let gifFrames = [];
+
+function setStyle(s) {
+  style = s;
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('on'));
+  document.getElementById('t-' + s).classList.add('on');
+  drawPreviewStatic(0);
+}
+
+function v(id){ return document.getElementById(id).value.trim(); }
+
+// âââ DRAW HELPERS ââââââââââââââââââââââââââââââââââââââââââ
+function rr(ctx, x, y, w, h, r) {
+  ctx.beginPath();
+  ctx.moveTo(x+r,y); ctx.lineTo(x+w-r,y);
+  ctx.quadraticCurveTo(x+w,y,x+w,y+r); ctx.lineTo(x+w,y+h-r);
+  ctx.quadraticCurveTo(x+w,y+h,x+w-r,y+h); ctx.lineTo(x+r,y+h);
+  ctx.quadraticCurveTo(x,y+h,x,y+h-r); ctx.lineTo(x,y+r);
+  ctx.quadraticCurveTo(x,y,x+r,y); ctx.closePath();
+}
+
+function wrap(ctx, txt, x, y, maxW, lh) {
+  if(!txt) return 0;
+  const words = txt.split(' ');
+  let line = '', lines = [];
+  for(let w of words){
+    const t = line ? line+' '+w : w;
+    if(ctx.measureText(t).width > maxW && line){ lines.push(line); line=w; }
+    else line=t;
+  }
+  if(line) lines.push(line);
+  lines.forEach((l,i) => ctx.fillText(l, x, y+i*lh));
+  return lines.length;
+}
+
+// âââ SLIDE RENDERERS ââââââââââââââââââââââââââââââââââââââ
+function drawSlide1(ctx, S, W, H, progress) {
+  // Scene 1: Hook + Title
+  ctx.clearRect(0,0,W,H);
+  ctx.fillStyle = S.bg;
+  ctx.fillRect(0,0,W,H);
+
+  // Grid
+  ctx.strokeStyle = 'rgba(255,255,255,0.03)';
+  ctx.lineWidth=1;
+  for(let x=0;x<W;x+=40){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke();}
+  for(let y=0;y<H;y+=40){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}
+
+  // Top bar
+  const g1 = ctx.createLinearGradient(0,0,W,0);
+  g1.addColorStop(0, S.accent); g1.addColorStop(1, S.blue);
+  ctx.fillStyle = g1;
+  ctx.fillRect(0, 0, W * progress, 6);
+
+  // Header badge
+  const alpha = Math.min(1, progress * 3);
+  ctx.globalAlpha = alpha;
+  ctx.fillStyle = S.bg2;
+  rr(ctx, 30, 24, 220, 42, 10); ctx.fill();
+  ctx.fillStyle = S.accent;
+  ctx.font = 'bold 18px Segoe UI, sans-serif';
+  ctx.fillText('â  CYBER COFFEE', 48, 52);
+
+  const now = new Date();
+  ctx.fillStyle = S.muted;
+  ctx.font = '14px Segoe UI, sans-serif';
+  ctx.textAlign = 'right';
+  ctx.fillText(now.toLocaleDateString('en-IN',{day:'numeric',month:'short',year:'numeric'}), W-30, 52);
+  ctx.textAlign = 'left';
+  ctx.globalAlpha = 1;
+
+  // Hook text - slide up
+  const hookSlide = Math.max(0, (progress - 0.2) / 0.8);
+  const hookY = H*0.35 + (1-hookSlide)*60;
+  ctx.globalAlpha = hookSlide;
+  const hook = v('hook') || 'Your hook line goes here.\nMake the first line impossible to ignore.';
+  ctx.fillStyle = S.text;
+  ctx.font = `bold ${W*0.064}px Segoe UI, sans-serif`;
+  const hookLines = hook.split('\n');
+  hookLines.forEach((line,i) => {
+    ctx.fillText(line, 30, hookY + i*W*0.075, W-60);
+  });
+
+  // Title label
+  const titleProgress = Math.max(0, (progress - 0.5) / 0.5);
+  const title = v('title') || 'THREAT NAME';
+  ctx.globalAlpha = titleProgress;
+  ctx.fillStyle = S.accent;
+  ctx.font = `bold ${W*0.043}px Segoe UI, sans-serif`;
+  ctx.fillText(title.toUpperCase(), 30, H*0.62, W-60);
+
+  // Divider
+  ctx.fillStyle = S.accent;
+  ctx.globalAlpha = titleProgress;
+  ctx.fillRect(30, H*0.65, Math.min(60, 60*titleProgress*2), 3);
+  ctx.globalAlpha = 1;
+
+  // Slide indicator dots
+  drawDots(ctx, S, W, H, 0);
+}
+
+function drawSlide2(ctx, S, W, H, progress) {
+  // Scene 2: Why it matters
+  ctx.clearRect(0,0,W,H);
+  ctx.fillStyle = S.bg;
+  ctx.fillRect(0,0,W,H);
+
+  // Grid
+  ctx.strokeStyle = 'rgba(255,255,255,0.03)';
+  ctx.lineWidth=1;
+  for(let x=0;x<W;x+=40){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke();}
+  for(let y=0;y<H;y+=40){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}
+
+  // Top bar full
+  const g1 = ctx.createLinearGradient(0,0,W,0);
+  g1.addColorStop(0, S.accent); g1.addColorStop(1, S.blue);
+  ctx.fillStyle = g1; ctx.fillRect(0,0,W,6);
+
+  // Header
+  ctx.fillStyle = S.bg2; rr(ctx,30,24,220,42,10); ctx.fill();
+  ctx.fillStyle = S.accent; ctx.font='bold 18px Segoe UI, sans-serif';
+  ctx.fillText('â  CYBER COFFEE', 48, 52);
+
+  // What happened
+  const whatP = Math.min(1, progress*2);
+  ctx.globalAlpha = whatP;
+  ctx.fillStyle = S.blue;
+  ctx.font = 'bold 16px Segoe UI, sans-serif';
+  ctx.fillText('ð  WHAT HAPPENED', 30, 110);
+  ctx.fillStyle = S.card;
+  rr(ctx,30,118,W-60,72,10); ctx.fill();
+  ctx.fillStyle = S.soft;
+  ctx.font = `${W*0.028}px Segoe UI, sans-serif`;
+  wrap(ctx, v('what')||'What happened today in cybersecurity.', 48, 145, W-96, 22);
+
+  // Why matters points â appear one by one
+  const whys = [v('w1'),v('w2'),v('w3')].filter(Boolean);
+  ctx.fillStyle = S.accent;
+  ctx.font = 'bold 16px Segoe UI, sans-serif';
+  const wmP = Math.max(0, (progress-0.3)/0.7);
+  ctx.globalAlpha = wmP;
+  ctx.fillText('â ï¸  WHY IT MATTERS', 30, 218);
+  ctx.globalAlpha = 1;
+
+  let py = 234;
+  whys.forEach((w, i) => {
+    const p = Math.max(0, (progress - 0.35 - i*0.18) / 0.3);
+    ctx.globalAlpha = Math.min(1, p);
+    const slideX = (1-Math.min(1,p))*30;
+    ctx.fillStyle = S.card;
+    rr(ctx, 30+slideX, py, W-60-slideX, 48, 8); ctx.fill();
+    ctx.fillStyle = S.accent;
+    ctx.font = `bold ${W*0.034}px Segoe UI, sans-serif`;
+    ctx.fillText('â', 48+slideX, py+30);
+    ctx.fillStyle = S.text;
+    ctx.font = `${W*0.029}px Segoe UI, sans-serif`;
+    wrap(ctx, w, 76+slideX, py+30, W-120-slideX, 22);
+    py += 60;
+    ctx.globalAlpha = 1;
+  });
+
+  drawDots(ctx, S, W, H, 1);
+}
+
+function drawSlide3(ctx, S, W, H, progress) {
+  // Scene 3: What to do + branding
+  ctx.clearRect(0,0,W,H);
+  ctx.fillStyle = S.bg;
+  ctx.fillRect(0,0,W,H);
+
+  // Grid
+  ctx.strokeStyle = 'rgba(255,255,255,0.03)';
+  ctx.lineWidth=1;
+  for(let x=0;x<W;x+=40){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke();}
+  for(let y=0;y<H;y+=40){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}
+
+  // Top bar
+  const g1 = ctx.createLinearGradient(0,0,W,0);
+  g1.addColorStop(0, S.accent); g1.addColorStop(1, S.blue);
+  ctx.fillStyle = g1; ctx.fillRect(0,0,W,6);
+
+  // Header
+  ctx.fillStyle = S.bg2; rr(ctx,30,24,220,42,10); ctx.fill();
+  ctx.fillStyle = S.accent; ctx.font='bold 18px Segoe UI, sans-serif';
+  ctx.fillText('â  CYBER COFFEE', 48, 52);
+
+  // What to do
+  const todoP = Math.min(1, progress*2.5);
+  ctx.globalAlpha = todoP;
+  ctx.fillStyle = S.green;
+  ctx.font = 'bold 17px Segoe UI, sans-serif';
+  ctx.fillText('ð¡ï¸  WHAT TO DO', 30, 110);
+  ctx.fillStyle = S.card;
+  rr(ctx,30,118,W-60,80,10); ctx.fill();
+  ctx.fillStyle = S.text;
+  ctx.font = `${W*0.030}px Segoe UI, sans-serif`;
+  wrap(ctx, v('todo')||'Take action now.', 48, 148, W-96, 24);
+
+  // Trainer take
+  const takeP = Math.max(0, (progress-0.3)/0.7);
+  ctx.globalAlpha = takeP;
+  ctx.fillStyle = S.blue;
+  ctx.font = 'bold 16px Segoe UI, sans-serif';
+  ctx.fillText('ð§âð«  TRAINER\'S TAKE', 30, 228);
+  ctx.fillStyle = S.bg2;
+  rr(ctx,30,236,W-60,72,10); ctx.fill();
+  ctx.fillStyle = S.soft;
+  ctx.font = `${W*0.029}px Segoe UI, sans-serif`;
+  wrap(ctx, v('take')||'Your personal expert perspective.', 48, 264, W-96, 22);
+  ctx.globalAlpha = 1;
+
+  // Question
+  const qP = Math.max(0, (progress-0.55)/0.45);
+  ctx.globalAlpha = qP;
+  const q = v('q');
+  if(q){
+    ctx.fillStyle = S.accent;
+    ctx.font = `bold ${W*0.028}px Segoe UI, sans-serif`;
+    ctx.fillText('ð¬ '+ q, 30, 340, W-60);
+  }
+
+  // Footer â slides up
+  const footP = Math.max(0, (progress-0.6)/0.4);
+  ctx.globalAlpha = footP;
+  const footY = H-80 + (1-footP)*40;
+  ctx.fillStyle = S.bg2;
+  ctx.fillRect(0, footY, W, 80+H-footY);
+  ctx.fillStyle = S.accent;
+  ctx.fillRect(0, footY, W*footP, 3);
+  ctx.fillStyle = S.text;
+  ctx.font = `bold ${W*0.029}px Segoe UI, sans-serif`;
+  ctx.fillText('Varun Chawla  |  Cybersecurity Trainer & AI Consultant', 30, footY+30, W-60);
+  ctx.fillStyle = S.muted;
+  ctx.font = `${W*0.024}px Segoe UI, sans-serif`;
+  ctx.fillText('linkedin.com/in/infosecglobal  Â·  â Follow Cyber Coffee', 30, footY+56, W-60);
+  ctx.globalAlpha = 1;
+
+  drawDots(ctx, S, W, H, 2);
+}
+
+function drawDots(ctx, S, W, H, active) {
+  const dots = 3, r=5, gap=18, total=dots*(r*2)+gap*(dots-1);
+  const sx = (W-total)/2;
+  for(let i=0;i<dots;i++){
+    ctx.beginPath();
+    ctx.arc(sx+i*(r*2+gap)+r, H-30, r, 0, Math.PI*2);
+    ctx.fillStyle = i===active ? S.accent : S.muted;
+    ctx.fill();
+  }
+}
+
+// âââ PREVIEW âââââââââââââââââââââââââââââââââââââââââââââ
+function drawPreviewStatic(slide) {
+  const c = document.getElementById('preview');
+  const ctx = c.getContext('2d');
+  const S = STYLES[style];
+  const W=c.width, H=c.height;
+  if(slide===0) drawSlide1(ctx,S,W,H,1);
+  else if(slide===1) drawSlide2(ctx,S,W,H,1);
+  else drawSlide3(ctx,S,W,H,1);
+}
+
+// âââ GENERATE ââââââââââââââââââââââââââââââââââââââââââââ
+async function generate() {
+  const btn = document.getElementById('genBtn');
+  btn.disabled = true; btn.textContent = 'â³ Generating...';
+  document.getElementById('dlGif').disabled = true;
+  setStatus('Rendering animation frames...');
+  showProgress(0);
+
+  // Build post text
+  buildPost();
+
+  // Render all frames on offscreen canvas
+  const W=600, H=600;
+  const off = document.createElement('canvas');
+  off.width=W; off.height=H;
+  const ctx = off.getContext('2d');
+  const S = STYLES[style];
+
+  // Each slide: 25 frames, transition hold: 5 frames
+  // Total: 3Ã30 = 90 frames @ ~50ms = ~4.5s loop
+  const SLIDE_FRAMES = 25;
+  const HOLD_FRAMES = 8;
+  const frames = [];
+
+  function renderFrame(slide, progress) {
+    if(slide===0) drawSlide1(ctx,S,W,H,progress);
+    else if(slide===1) drawSlide2(ctx,S,W,H,progress);
+    else drawSlide3(ctx,S,W,H,progress);
+    return ctx.getImageData(0,0,W,H);
+  }
+
+  // Slide 1 (reveal)
+  for(let f=0;f<SLIDE_FRAMES;f++) frames.push({data:renderFrame(0,(f+1)/SLIDE_FRAMES), delay:50});
+  for(let f=0;f<HOLD_FRAMES;f++) frames.push({data:renderFrame(0,1), delay:60});
+
+  // Slide 2 (reveal)
+  for(let f=0;f<SLIDE_FRAMES;f++) frames.push({data:renderFrame(1,(f+1)/SLIDE_FRAMES), delay:50});
+  for(let f=0;f<HOLD_FRAMES;f++) frames.push({data:renderFrame(1,1), delay:60});
+
+  // Slide 3 (reveal)
+  for(let f=0;f<SLIDE_FRAMES;f++) frames.push({data:renderFrame(2,(f+1)/SLIDE_FRAMES), delay:50});
+  for(let f=0;f<HOLD_FRAMES+5;f++) frames.push({data:renderFrame(2,1), delay:60});
+
+  setStatus('Encoding GIF (this takes ~15 seconds)...');
+  showProgress(10);
+
+  // Show slide 1 preview
+  const prev = document.getElementById('preview');
+  const pctx = prev.getContext('2d');
+  drawSlide1(pctx,S,600,600,1);
+
+  // Fetch worker as blob to avoid CORS issues
+  let workerUrl;
+  try {
+    const resp = await fetch('https://cdnjs.cloudflare.com/ajax/libs/gif.js/0.2.0/gif.worker.js');
+    const blob = await resp.blob();
+    workerUrl = URL.createObjectURL(blob);
+  } catch(e) {
+    workerUrl = 'https://cdnjs.cloudflare.com/ajax/libs/gif.js/0.2.0/gif.worker.js';
+  }
+
+  const gif = new GIF({
+    workers: 2,
+    quality: 10,
+    width: W,
+    height: H,
+    workerScript: workerUrl,
+    repeat: 0
+  });
+
+  frames.forEach(({data, delay}) => {
+    gif.addFrame(data, {delay, copy:true});
+  });
+
+  gif.on('progress', p => {
+    showProgress(10 + Math.round(p*88));
+    setStatus(`Encoding GIF: ${Math.round(p*100)}%`);
+  });
+
+  gif.on('finished', blob => {
+    gifBlob = blob;
+    showProgress(100);
+    setStatus('â GIF ready! Download and attach to your LinkedIn post.');
+    document.getElementById('dlGif').disabled = false;
+    btn.disabled = false; btn.textContent = 'â Generate GIF + Post';
+    if(workerUrl.startsWith('blob:')) URL.revokeObjectURL(workerUrl);
+
+    // Preview GIF
+    const url = URL.createObjectURL(blob);
+    const img = new Image();
+    img.onload = () => {
+      pctx.clearRect(0,0,600,600);
+      pctx.drawImage(img,0,0,600,600);
+    };
+    img.src = url;
+  });
+
+  gif.render();
+}
+
+function downloadGIF() {
+  if(!gifBlob) return;
+  const a = document.createElement('a');
+  const title = v('title')||'cyber-coffee';
+  a.download = 'cyber-coffee-'+title.toLowerCase().replace(/\s+/g,'-').replace(/[^a-z0-9-]/g,'')+'.gif';
+  a.href = URL.createObjectURL(gifBlob);
+  a.click();
+}
+
+function downloadPNG() {
+  const c = document.getElementById('preview');
+  const a = document.createElement('a');
+  a.download = 'cyber-coffee-'+(v('title')||'card').toLowerCase().replace(/\s+/g,'-')+'.png';
+  a.href = c.toDataURL('image/png');
+  a.click();
+}
+
+function buildPost() {
+  const hook=v('hook'), title=v('title'), what=v('what');
+  const w1=v('w1'), w2=v('w2'), w3=v('w3');
+  const todo=v('todo'), take=v('take'), q=v('q');
+  const tags=(v('tags')||'').split(',').map(t=>'#'+t.trim().replace(/^#+/,'')).join(' ');
+
+  let post='';
+  if(hook) post+=hook+'\n\n';
+  if(take) post+=`ð§âð« ${take}\n\n`;
+  if(what) post+=`ð ${what}\n\n`;
+  if(w1||w2||w3){
+    post+=`â ï¸ Why this matters to YOUR team:\n`;
+    if(w1) post+=`â ${w1}\n`;
+    if(w2) post+=`â ${w2}\n`;
+    if(w3) post+=`â ${w3}\n`;
+    post+='\n';
+  }
+  if(todo) post+=`ð¡ï¸ What to do:\n${todo.split('\n').map(l=>'â '+l).join('\n')}\n\n`;
+  if(q) post+=`ð¬ ${q}\n\n`;
+  post+=`â Save this. Share it with your team.\n\n`;
+  if(tags) post+=tags;
+
+  const out=document.getElementById('postOut');
+  out.textContent=post.trim();
+  const len=post.trim().length;
+  document.getElementById('charCount').textContent=len+' characters'+(len>1300?' â ï¸ over "see more" limit':' â');
+}
+
+function copyPost(){
+  const t=document.getElementById('postOut').textContent;
+  navigator.clipboard.writeText(t).then(()=>{
+    const b=document.querySelector('.copy-btn');
+    b.textContent='â Copied!';
+    setTimeout(()=>b.textContent='ð Copy Post Text',2000);
+  });
+}
+
+function showProgress(p){
+  const bar=document.getElementById('pbar');
+  bar.style.display='block';
+  document.getElementById('pfill').style.width=p+'%';
+  if(p>=100) setTimeout(()=>bar.style.display='none',2000);
+}
+
+function setStatus(msg){ document.getElementById('status').textContent=msg; }
+
+function loadEx(){
+  document.getElementById('hook').value="North Korea just got SYSTEM access on Windows.\nNo patch. No warning. No detection.";
+  document.getElementById('title').value="Lazarus Zero-Day â Windows Kernel";
+  document.getElementById('what').value="Lazarus Group exploited an unpatched Windows kernel vulnerability to gain SYSTEM-level access, targeting defence and aerospace firms in India, France, Germany & Brazil.";
+  document.getElementById('w1').value="SYSTEM access = full machine control, bypasses most EDR policies";
+  document.getElementById('w2').value="Operation Dream Job TTPs confirmed in South Asian enterprise environments";
+  document.getElementById('w3').value="Defence, aerospace & govt sectors explicitly in scope â patch now, not Monday";
+  document.getElementById('todo').value="Apply KB5040434 immediately. Review Windows kernel mitigations in your EDR. Enable Credential Guard if not active.";
+  document.getElementById('take').value="I've trained SOC teams at 3 defence vendors this year â zero had a detection rule for kernel-level privilege escalation. This is exactly why.";
+  document.getElementById('q').value="Does your SOC have a playbook for zero-day kernel exploits â or are you relying on the vendor to alert you first?";
+  document.getElementById('tags').value="CyberCoffee,Cybersecurity,LazarusGroup,ZeroDay,SOC,ThreatIntelligence,InfoSec";
+  buildPost();
+  drawPreviewStatic(0);
+}
+
+// Init preview
+window.onload=()=>{ drawPreviewStatic(0); };
+</script>
+</body>
+</html>
